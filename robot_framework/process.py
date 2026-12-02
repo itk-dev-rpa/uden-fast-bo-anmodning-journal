@@ -13,6 +13,7 @@ from datetime import datetime
 from OpenOrchestrator.orchestrator_connection.connection import OrchestratorConnection
 from itk_dev_shared_components.kmd_nova.authentication import NovaAccess
 from itk_dev_shared_components.kmd_nova import nova_cases, nova_documents, nova_tasks
+from itk_dev_shared_components.kmd_nova import cpr as nova_cpr
 from itk_dev_shared_components.kmd_nova.nova_objects import NovaCase, CaseParty, Document, Task
 from itk_dev_shared_components.graph import authentication as graph_authentication
 from itk_dev_shared_components.graph import mail as graph_mail
@@ -100,12 +101,14 @@ def _extract_cpr(email: graph_mail.Email) -> str:
 
 def _create_case(cpr: str, nova_access: NovaAccess) -> NovaCase:
     """Create and add a 'Folkeregistrering i almindelighed' case for the citizen."""
+    name = nova_cpr.get_address_by_cpr(cpr, nova_access)['name']
+
     case = NovaCase(
         uuid=str(uuid.uuid4()),
         title=config.CASE_TITLE,
         case_date=datetime.now(),
         progress_state="Opstaaet",
-        case_parties=[CaseParty(role="Primær", identification_type="CprNummer", identification=cpr, name="Test Test")],
+        case_parties=[CaseParty(role="Primær", identification_type="CprNummer", identification=cpr, name=name)],
         kle_number=config.KLE_NUMBER,
         proceeding_facet=config.PROCEEDING_FACET,
         sensitivity=config.CASE_SENSITIVITY,
